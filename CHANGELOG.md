@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.0.1
+
+### Changed
+
+- Upgrade ch.admin.bit.jeap:jeap-spring-boot-parent from 41.42.0 to 41.44.0
+- Remove the Spring Boot 4.1.3, Spring Framework 7.0.11 and Spring Security 7.1.3 overrides: the parent now
+  manages Spring Boot 4.2.0, Spring Framework 7.1.0 and Spring Security 7.2.0
+- Keep the postgresql 42.7.15 override: the parent still manages 42.7.14
+- Re-scan the dependency tree and the container image with Snyk after the upgrade: no open high or critical
+  findings. The unfixed jaxb-core XXE finding SNYK-JAVA-ORGGLASSFISHJAXB-20883142 stays ignored until
+  2026-12-11
+
+## 2.0.0
+
+### Removed
+
+- Remove TP1 and old non-compliance list endpoints
+
 ## 1.8.14
 
 ### Changed
@@ -40,7 +58,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update com.tngtech.archunit:archunit-junit5 from 1.5.0 to 1.5.1
 - Update com.diffplug.spotless:spotless-maven-plugin from 3.10.2 to 3.12.0
 - Update ch.admin.bit.jeap:jeap-spring-boot-parent from 41.37.0 to 41.41.0
-
 
 ## 1.8.11
 
@@ -82,23 +99,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Upgrade the jEAP Spring Boot parent from 41.28.0 to 41.30.0 and remove the obsolete Jackson overrides: the parent now manages Jackson 2.22.4 / 3.2.4
+- Upgrade the jEAP Spring Boot parent from 41.28.0 to 41.30.0 and remove the obsolete Jackson overrides: the parent now
+  manages Jackson 2.22.4 / 3.2.4
 
 ## 1.8.5
 
 ### Changed
 
-- Upgrade the jEAP Spring Boot parent from 41.23.0 to 41.28.0 and remove the obsolete Tomcat and PostgreSQL overrides: the parent now manages Tomcat 11.0.27 and PostgreSQL 42.7.14
+- Upgrade the jEAP Spring Boot parent from 41.23.0 to 41.28.0 and remove the obsolete Tomcat and PostgreSQL overrides:
+  the parent now manages Tomcat 11.0.27 and PostgreSQL 42.7.14
 
 ### Fixed
 
-- Override Jackson to 2.22.4 / 3.2.4 to fix the critical deserialization findings SNYK-JAVA-COMFASTERXMLJACKSONCORE-21761837 and SNYK-JAVA-TOOLSJACKSONCORE-21761838
+- Override Jackson to 2.22.4 / 3.2.4 to fix the critical deserialization findings
+  SNYK-JAVA-COMFASTERXMLJACKSONCORE-21761837 and SNYK-JAVA-TOOLSJACKSONCORE-21761838
 
 ## 1.8.4
 
 ### Changed
 
-- Trust statement reads return only the serialized statement (scalar projection) instead of hydrating the full entity including the unused jsonb payload, and single-statement lookups no longer run a COUNT query
+- Trust statement reads return only the serialized statement (scalar projection) instead of hydrating the full entity
+  including the unused jsonb payload, and single-statement lookups no longer run a COUNT query
 - V1 trust statement searches return the encoded statements directly in a deterministic order (`ORDER BY ts.id ASC`)
 - Read-only single-statement lookups join an existing transaction instead of starting one (`Propagation.SUPPORTS`)
 
@@ -112,7 +133,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Override the embedded Tomcat to 11.0.27 to fix six Snyk findings on Tomcat 11.0.25 (four critical and two high, including CVE-2026-101356 and CVE-2026-101296); 11.0.26 was no longer sufficient
+- Override the embedded Tomcat to 11.0.27 to fix six Snyk findings on Tomcat 11.0.25 (four critical and two high,
+  including CVE-2026-101356 and CVE-2026-101296); 11.0.26 was no longer sufficient
 
 ## 1.8.1
 
@@ -139,8 +161,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- Override Tomcat to 11.0.26 to fix Snyk critical severity finding SNYK-JAVA-ORGAPACHETOMCATEMBED-20552494 (
-  authentication bypass by alternate name)
+- Override Tomcat to 11.0.26 to fix Snyk critical severity finding SNYK-JAVA-ORGAPACHETOMCATEMBED-20552494
+  (authentication bypass by alternate name)
 
 ## 1.7.1
 
