@@ -11,6 +11,7 @@ import ch.admin.bj.swiyu.registry.trust.data.common.exception.InvalidSortExcepti
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.Query;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.domain.*;
@@ -66,6 +67,97 @@ public class StatementSearchRepositoryImpl implements StatementSearchRepository 
         var total = ((Number) countQuery.getSingleResult()).longValue();
         // Return a Page
         return new PageImpl<>(resultList, pageable, total);
+    }
+
+    @Override
+    public List<String> findNewestStatementsGroupedByCanIssueVct(String sub, String typ, int maxStatementsPerGroup) {
+        var sql = new StringBuilder(
+            """
+            SELECT serialized FROM (
+                SELECT serialized,
+                       (data->'can_issue'->>'vct') AS vct,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY (data->'can_issue'->>'vct')
+                           ORDER BY (data->>'iat')::bigint DESC, id DESC
+                       ) AS rn
+                FROM {h-schema}statement
+                WHERE is_soft_deleted = false
+                  AND is_active_in_statuslist = true
+                  AND (data->>'nbf')::bigint <= :now
+                  AND (data->>'exp')::bigint >= :now
+                  AND (data->>'typ') = :typ
+                  AND (data->>'sub') = :sub
+                  AND jsonb_typeof(data->'can_issue') = 'object'
+                  AND (data->'can_issue'->>'vct') IS NOT NULL
+            ) newest
+            WHERE newest.rn <= :maxStatementsPerGroup
+            ORDER BY newest.vct, newest.rn
+            """
+        );
+
+        var query = entityManager.createNativeQuery(sql.toString(), String.class);
+        query.setParameter("now", Instant.now().getEpochSecond());
+        query.setParameter("typ", typ);
+        query.setParameter("sub", sub);
+        query.setParameter("maxStatementsPerGroup", maxStatementsPerGroup);
+
+        @SuppressWarnings("unchecked")
+        List<String> resultList = query.getResultList();
+        return resultList;
+    }
+
+    @Override
+    public List<String> findNewestStatementsGroupedByAuthorizedField(
+        String sub,
+        String typ,
+        int maxStatementsPerGroup
+    ) {
+        var sql = new StringBuilder(
+            """
+            SELECT serialized FROM (
+                -- A statement authorizing several fields is ranked once per field and can
+                -- pass the cap more than once. DISTINCT ON keeps it in its first field only.
+                SELECT DISTINCT ON (newest.id)
+                       newest.id, newest.serialized, newest.authorized_field, newest.rn
+                FROM (
+                    SELECT s.id,
+                           s.serialized,
+                           af.authorized_field,
+                           ROW_NUMBER() OVER (
+                               PARTITION BY af.authorized_field
+                               ORDER BY (s.data->>'iat')::bigint DESC, s.id DESC
+                           ) AS rn
+                    FROM {h-schema}statement s
+                    CROSS JOIN LATERAL (
+                        SELECT DISTINCT jsonb_array_elements_text(
+                            CASE WHEN jsonb_typeof(s.data->'authorized_fields') = 'array'
+                                 THEN s.data->'authorized_fields'
+                            END
+                        ) AS authorized_field
+                    ) af
+                    WHERE s.is_soft_deleted = false
+                      AND s.is_active_in_statuslist = true
+                      AND (s.data->>'nbf')::bigint <= :now
+                      AND (s.data->>'exp')::bigint >= :now
+                      AND (s.data->>'typ') = :typ
+                      AND (s.data->>'sub') = :sub
+                ) newest
+                WHERE newest.rn <= :maxStatementsPerGroup
+                ORDER BY newest.id, newest.authorized_field, newest.rn
+            ) deduped
+            ORDER BY deduped.authorized_field, deduped.rn
+            """
+        );
+
+        var query = entityManager.createNativeQuery(sql.toString(), String.class);
+        query.setParameter("now", Instant.now().getEpochSecond());
+        query.setParameter("typ", typ);
+        query.setParameter("sub", sub);
+        query.setParameter("maxStatementsPerGroup", maxStatementsPerGroup);
+
+        @SuppressWarnings("unchecked")
+        List<String> resultList = query.getResultList();
+        return resultList;
     }
 
     private static void setPage(Pageable pageable, Query query) {

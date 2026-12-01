@@ -10,6 +10,7 @@ import ch.admin.bj.swiyu.registry.trust.data.common.exception.ResourceNotFoundEx
 import ch.admin.bj.swiyu.registry.trust.data.domain.StatementRepository;
 import ch.admin.bj.swiyu.registry.trust.data.domain.StatementType;
 import ch.admin.bj.swiyu.registry.trust.data.domain.TrustStatementV2Filter;
+import java.util.List;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -88,6 +89,27 @@ public class StatementService {
         return statementRepository.findAllByFilter(filter.build(), pageable);
     }
 
+    /**
+     * Returns the newest active pvaTS of a subject, limited to the given number per authorized
+     * field and ordered by field and descending iat. A statement authorizing several fields is
+     * returned once.
+     *
+     * @param sub the subject the statements were issued to
+     * @param maxStatementsPerGroup how many of the newest statements to return per authorized field
+     * @return the serialized statements, ordered by the authorized field
+     */
+    @Transactional(readOnly = true)
+    public List<String> getNewestProtectedVerificationAuthorizationTrustStatements(
+        String sub,
+        Integer maxStatementsPerGroup
+    ) {
+        return statementRepository.findNewestStatementsGroupedByAuthorizedField(
+            sub,
+            StatementType.PROTECTED_VERIFICATION_AUTHORIZATION_TRUST_STATEMENT_V2.getJwtTyp(),
+            maxStatementsPerGroup
+        );
+    }
+
     @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)
     public String getProtectedIssuanceAuthorizationTrustStatementForJti(UUID jti) {
         var filter = TrustStatementV2Filter.builderWithDefaults(true)
@@ -110,6 +132,26 @@ public class StatementService {
             .typ(StatementType.PROTECTED_ISSUANCE_AUTHORIZATION_TRUST_STATEMENT_V2.getJwtTyp());
 
         return statementRepository.findAllByFilter(filter.build(), pageable);
+    }
+
+    /**
+     * Returns the newest active piaTS of a subject, limited to the given number per vct and
+     * ordered by vct and descending iat.
+     *
+     * @param sub the subject the statements were issued to
+     * @param maxStatementsPerGroup how many of the newest statements to return per vct
+     * @return the serialized statements, ordered by the vct they authorize issuance for
+     */
+    @Transactional(readOnly = true)
+    public List<String> getNewestProtectedIssuanceAuthorizationTrustStatements(
+        String sub,
+        Integer maxStatementsPerGroup
+    ) {
+        return statementRepository.findNewestStatementsGroupedByCanIssueVct(
+            sub,
+            StatementType.PROTECTED_ISSUANCE_AUTHORIZATION_TRUST_STATEMENT_V2.getJwtTyp(),
+            maxStatementsPerGroup
+        );
     }
 
     @Transactional(readOnly = true, propagation = Propagation.SUPPORTS)

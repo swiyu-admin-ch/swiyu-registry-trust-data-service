@@ -5,6 +5,26 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## 2.1.0
+
+### Added
+
+- Add the endpoint `GET /api/v2/protected-issuance-authorization-trust-statement/latest`, which returns the
+  newest active Protected Issuance Authorization Trust Statements (piaTS) of a given subject as a flat list,
+  limited to the newest `maxStatementsPerGroup` statements (1 to 5, default 1) per vct they authorize issuance
+  for. The mandatory `sub` parameter selects the subject; statements are ordered by vct and descending `iat`
+- Add the endpoint `GET /api/v2/protected-verification-authorization-trust-statement/latest`, which returns the
+  newest active Protected Verification Authorization Trust Statements (pvaTS) of a given subject as a flat
+  list, limited to the newest `maxStatementsPerGroup` statements (1 to 5, default 1) per entry of their
+  `authorized_fields` claim. A statement authorizing several fields is returned once. The mandatory `sub`
+  parameter selects the subject; statements are ordered by authorized field and descending `iat`
+- Document the 200 response of both latest endpoints in Swagger with an example
+
+### Fixed
+
+- Return 400 Bad Request instead of 500 Internal Server Error when a controller method parameter violates its
+  bean validation constraint
+
 ## 2.0.1
 
 ### Changed

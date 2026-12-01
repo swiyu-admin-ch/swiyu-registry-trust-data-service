@@ -13,11 +13,18 @@ import ch.admin.bj.swiyu.registry.trust.data.common.exception.ResourceDeactivate
 import ch.admin.bj.swiyu.registry.trust.data.common.exception.ResourceNotFoundException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.io.IOException;
+import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.HttpStatusCode;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
@@ -50,6 +57,31 @@ public class RestExceptionHandler extends ResponseEntityExceptionHandler {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     protected ApiErrorDto handleInvalidPageException(final InvalidPageException exception) {
         return new ApiErrorDto(HttpStatus.BAD_REQUEST, exception.getMessage());
+    }
+
+    @Override
+    @SuppressWarnings("java:S2638") // always non-null; parent declares @Nullable for delegation use cases we don't need
+    @NonNull
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(
+        @NonNull HandlerMethodValidationException ex,
+        @NonNull HttpHeaders headers,
+        @NonNull HttpStatusCode status,
+        @NonNull WebRequest request
+    ) {
+        final List<String> details = ex
+            .getParameterValidationResults()
+            .stream()
+            .flatMap(r ->
+                r
+                    .getResolvableErrors()
+                    .stream()
+                    .map(e -> r.getMethodParameter().getParameterName() + ": " + e.getDefaultMessage())
+            )
+            .sorted()
+            .toList();
+
+        return ResponseEntity.badRequest()
+            .body(new ApiErrorDto(HttpStatus.BAD_REQUEST, "Validation failed. " + String.join(". ", details)));
     }
 
     @ExceptionHandler(IOException.class)
