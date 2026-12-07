@@ -12,13 +12,13 @@
         <groupId>ch.admin.bit.jeap</groupId>
         <artifactId>jeap-spring-boot-parent</artifactId>
         <!-- Attention when updating: always check if some overrides in CVE-OVERRIDES section can be removed  -->
-        <version>41.45.1</version>
+        <version>42.0.0</version>
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
 
     <groupId>ch.admin.bj.swiyu</groupId>
     <artifactId>swiyu-registry-trust-data-service</artifactId>
-    <version>2.1.2-SNAPSHOT</version>
+    <version>2.2.1-SNAPSHOT</version>
     <name>swiyu-registry-trust-data-service</name>
     <description>FOITT Trust Data Service</description>
 
@@ -47,10 +47,6 @@
         <sd-jwt.version>1.11</sd-jwt.version>
         <nimbus-jose-jwt.version>10.10</nimbus-jose-jwt.version>
         <maven.compiler.release>25</maven.compiler.release>
-        <!-- CVE override: the parent chain manages postgresql 42.7.14, 42.7.15 fixes the
-             SQL injection and failing-open findings (SNYK-JAVA-ORGPOSTGRESQL-22911540,
-             -22922528, -22928030, -22946104, -22953403, -22957226, -22957227). -->
-        <postgresql.version>42.7.15</postgresql.version>
     </properties>
     <dependencyManagement>
         <dependencies>
