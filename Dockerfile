@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: MIT
 
-FROM bit-base-images-docker-hosted.nexus.bit.admin.ch/bit/eclipse-temurin:25-jre-ubi9-minimal
+FROM bit-base-images-docker-hosted.nexus.bit.admin.ch/bit/eclipse-temurin:25-jre-ubi10-minimal
 
 USER 0
 EXPOSE 8080
