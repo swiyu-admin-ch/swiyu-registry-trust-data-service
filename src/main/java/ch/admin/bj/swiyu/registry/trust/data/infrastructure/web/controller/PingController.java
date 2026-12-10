@@ -16,12 +16,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @AllArgsConstructor
-@Tag(name = "Ping Controller", description = "Check the availability of the service")
+@Tag(name = "Ping Controller", description = "Answers with HTTP 200")
 public class PingController {
 
     @GetMapping("/ping")
-    @Operation(summary = "IF-007.019 - Check the availability of the service")
-    @ApiResponse(responseCode = "200", description = "Service is available")
+    @Operation(summary = "IF-007.019 - Answers with HTTP 200")
+    @ApiResponse(responseCode = "200", description = "Success")
     public ResponseEntity<Void> ping() {
         return ResponseEntity.ok().build();
     }
