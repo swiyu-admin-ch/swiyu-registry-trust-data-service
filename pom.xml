@@ -12,13 +12,13 @@
         <groupId>ch.admin.bit.jeap</groupId>
         <artifactId>jeap-spring-boot-parent</artifactId>
         <!-- Attention when updating: always check if some overrides in CVE-OVERRIDES section can be removed  -->
-        <version>43.1.0</version>
+        <version>44.1.0</version>
         <relativePath /> <!-- lookup parent from repository -->
     </parent>
 
     <groupId>ch.admin.bj.swiyu</groupId>
     <artifactId>swiyu-registry-trust-data-service</artifactId>
-    <version>2.2.11-SNAPSHOT</version>
+    <version>2.2.12-SNAPSHOT</version>
     <name>swiyu-registry-trust-data-service</name>
     <description>FOITT Trust Data Service</description>
 
@@ -51,17 +51,6 @@
     <dependencyManagement>
         <dependencies>
             <!-- CVE-OVERRIDES Start -->
-            <!-- SNYK-JAVA-TOOLSJACKSONCORE-24426172 is fixed in 3.3.1. -->
-            <dependency>
-                <groupId>tools.jackson.core</groupId>
-                <artifactId>jackson-core</artifactId>
-                <version>3.3.1</version>
-            </dependency>
-            <dependency>
-                <groupId>tools.jackson.core</groupId>
-                <artifactId>jackson-databind</artifactId>
-                <version>3.3.1</version>
-            </dependency>
             <!-- CVE-OVERRIDES End -->
         </dependencies>
     </dependencyManagement>
